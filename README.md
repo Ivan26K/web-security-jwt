@@ -54,3 +54,21 @@ Import `postman/jwt-security.postman_collection.json`. Run folder **0. Login** f
 ## Screenshots
 * `screenshots/task9/` – 10 requests with JWT to routes with different authorities.
 * `screenshots/task10/` – 5 requests with JWT to the audit notes.
+
+## Access tests (Task 7)
+`src/test/java/ua/chnu/websec/AccessTest.java` – 10 JUnit 5 + MockMvc tests (`mvn test`):
+
+| # | test | expected |
+|---|------|----------|
+| 1 | anonymous → GET /api/notes | 401 |
+| 2 | user (NOTE_READ) → GET /api/notes | 200 |
+| 3 | user → POST /api/notes | 403 |
+| 4 | editor (NOTE_WRITE) → POST /api/notes | 201, createdBy=editor |
+| 5 | editor → PUT /api/notes/1 | 200, lastModifiedBy=editor |
+| 6 | editor → DELETE /api/notes/1 | 403 |
+| 7 | admin (NOTE_DELETE) → DELETE /api/notes/1 | 204 |
+| 8 | editor → /api/admin/users 403, admin → 200 | role check |
+| 9 | real JWT: user → /api/audit 403, admin → 200 | AUDIT_READ |
+| 10 | wrong password → 401, forged JWT signature → 401 | |
+
+Summary screenshot: `screenshots/task7/test-summary.jpg` (10 tests, 0 failures).
